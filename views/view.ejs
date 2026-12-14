@@ -32,15 +32,19 @@
         <table>
             <tr>
                 <td>
+                    <% if (loginUser === row.userid) { %>
                     <a href="/board/edit/<%=row.idx%>">[수정]</a>
+                    <% } %>
                 </td>
                 <td>
+                    <% if (loginUser === row.userid) { %>
                     <a href="/board/del/<%=row.idx%>">[삭제]</a>
+                    <% } %>
                 </td>
             </tr>
             <tr>
                 <td colsan="2">
-                    <a href="/board/list">글목록</a>
+                    <button type="button" onclick="location.href='/board/list/<%= page %>'">목록</button>
                 </td>
             </tr>
         </table>

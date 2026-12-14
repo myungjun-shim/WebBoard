@@ -3,13 +3,22 @@ const express = require('express');
 // 라우터 생성
 const router = express.Router();
 // 라우팅 설정
+
+router.use((req, res, next) => {
+    if (!req.session.userid) {
+        return res.redirect('/users/login'); 
+    }
+    next(); 
+});
+
 router.route('/write')
-.get((req,res)=>{
-    res.render('write');
+.get((req, res) => {
+    res.render('write', { userid: req.session.userid });
 })
 .post(async(req,res)=>{
     // post data 가져오기
-    const {userid, title, content} = req.body;
+    const userid = req.session.userid;
+    const { title, content } = req.body;
     if( !userid || !title || !content ) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
 
@@ -68,6 +77,7 @@ router.route('/view/:idx')
 .get(async (req,res)=>{
     // 글번호 파라미터 받기
     let idx = req.params.idx;
+    let page = req.query.page || 0;
 
     // db 연결
     let dbConn = require('../db/dbConnect');
@@ -82,9 +92,13 @@ router.route('/view/:idx')
         let sql = `select * from board where idx = ${idx}`;
         let [rows] = await dbConn.query(sql);
         if( rows.length == 0 ) return res.status(400).send('글이 존재하지 않습니다');
+        if (rows[0].userid !== req.session.userid) {
+            await dbConn.query(`update board set hit = hit + 1 where idx = ${idx}`);
+            rows[0].hit += 1;
+        }
         // 개행 처리
         rows[0].content = nl2br(rows[0].content);
-        return res.render('view', {row: rows[0]});
+        return res.render('view', {row: rows[0], page: page, loginUser: req.session.userid});
     } catch(err)  {
         console.error(`%{idx} 번호글 조회 오류:`, err);
         res.status(400).send('글 조회 오류');

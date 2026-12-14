@@ -21,7 +21,7 @@
         <tr>
             <td><%= row.idx %></td>
             <td><%= row.userid %></td>
-            <td><a href="/board/view/<%= row.idx %>"><%= row.title %></a></td>
+            <td><a href="/board/view/<%= row.idx %>?page=<%= page %>"><%= row.title %></a></td>
             <td><%= row.reg_date %></td>
             <td><%= row.hit %></td>
         </tr>
@@ -48,5 +48,6 @@
             </td>
         </tr>
     </table>
+    <a href="/board/write">글쓰기</a>
 </body>
 </html>

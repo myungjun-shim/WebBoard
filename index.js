@@ -12,10 +12,26 @@ const app = express();
 // 포트 설정
 const PORT = Number(process.env.PORT) || 3000;
 
-app.get('/', (req,res) => {
-    res.status(200);
-    res.send('WebBoard');
+// 세션 설정
+const session = require('express-session')
+app.use( session({
+    secret: crypto.randomBytes(32).toString('hex'),
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+        maxAge: 1000*60*60*24
+    }
+}));
+
+app.get('/', (req, res) => {
+    if (req.session.userid) {
+        res.redirect('/board/list');
+    } else {
+        res.redirect('/users/login');
+    }
 });
+
+
 //뷰 엔진 설정
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -27,6 +43,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json()); // application/json 파싱
 app.use(express.urlencoded({extended:true})); // application/x-www-form-urlencoded 파싱
 
+
+/*
 // 세션 설정
 const session = require('express-session')
 app.use( session({
@@ -37,6 +55,8 @@ app.use( session({
         maxAge: 1000*60*60*24
     }
 }));
+*/
+
 
 // 라우터 미들웨어 등록
 app.use('/users', require('./routes/userRoutes'));
