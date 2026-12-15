@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>게시판</title>
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
     <h1>게시판</h1>
+    
     <table>
         <tr>
             <th>번호</th>
@@ -15,6 +17,19 @@
             <th>작성일</th>
             <th>조화</th>
         </tr>
+
+        <% for(let i = 0 ; i < topRows.length ; i++) {
+            let top = topRows[i];
+        %>
+        <tr style="background-color: #fff8e7; font-weight: bold;">
+            <td style="color: #d97706;">[인기]</td>
+            <td><%= top.userid %></td>
+            <td><a href="/board/view/<%= top.idx %>?page=<%= page %>"><%= top.title %></a></td>
+            <td><%= new Date(top.reg_date).toLocaleDateString('ko-KR') %></td>
+            <td><%= top.hit %></td>
+        </tr>
+        <% } %>
+
         <% for(let i = 0 ; i < rows.length ; i++) {
             let row = rows[i];
         %>
@@ -49,5 +64,8 @@
         </tr>
     </table>
     <a href="/board/write">글쓰기</a>
+    <div style="text-align: right; margin-top: 20px;">
+        <a href="/users/logout">로그아웃</a>
+    </div>
 </body>
 </html>
